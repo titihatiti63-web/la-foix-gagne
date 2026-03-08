@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>غزوة بدر الكبرى - محاكاة تفاعلية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Amiri', serif;
+            background: linear-gradient(145deg, #1e3c2c 0%, #2a5a3a 100%);
+            color: #f5e7d9;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 25px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+            border: 1px solid #b78c4a;
+        }
+
+        .main-title {
+            text-align: center;
+            font-size: 56px;
+            font-weight: 700;
+            color: #ffd966;
+            text-shadow: 4px 4px 0 #7a4d1d;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .sub-title {
+            text-align: center;
+            font-size: 24px;
+            color: #ecd6a8;
+            margin-bottom: 30px;
+            border-bottom: 2px dashed #b78c4a;
+            padding-bottom: 15px;
+        }
+
+        .overview {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 30px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid #c9a04b;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: space-between;
+        }
+
+        .info-box {
+            flex: 1;
+            min-width: 180px;
+            background: rgba(255,215,0,0.1);
+            padding: 15px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #f1c40f;
+        }
+
+        .info-box i {
+            font-size: 40px;
+            color: #f1c40f;
+            margin-bottom: 10px;
+        }
+
+        .info-box h3 {
+            font-size: 26px;
+            color: #ffd966;
+        }
+
+        .info-box p {
+            font-size: 20px;
+        }
+
+        /* الخريطة التفاعلية */
+        .simulation-area {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .map-container {
+            flex: 3;
+            min-width: 600px;
+            background: #2d4f2d;
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: inset 0 0 30px #1e321e;
+            border: 3px solid #8b6b41;
+            position: relative;
+            height: 550px;
+            background-image: radial-gradient(circle, #3f6b3f 2px, transparent 2px), 
+                linear-gradient(45deg, #2f4f2f 0%, #1f3a1f 100%);
+            background-size: 30px 30px, 100%;
+            overflow: hidden;
+        }
+
+        .map-canvas {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .army {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 1.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            font-size: 32px;
+            text-shadow: 2px 2px 4px black;
+            width: 140px;
+            height: 100px;
+            background: rgba(0,0,0,0.6);
+            border-radius: 60px;
+            border: 3px solid;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.7);
+            z-index: 10;
+        }
+
+        .army-muslim {
+            border-color: #2ecc71;
+            background: rgba(39, 174, 96, 0.8);
+        }
+
+        .army-quraysh {
+            border-color: #e74c3c;
+            background: rgba(192, 57, 43, 0.8);
+        }
+
+        .army i {
+            margin-left: 8px;
+            font-size: 36px;
+        }
+
+        .landmark {
+            position: absolute;
+            color: white;
+            font-weight: bold;
+            background: #8b5a2b;
+            padding: 5px 20px;
+            border-radius: 40px;
+            border: 2px solid #f1c40f;
+            font-size: 20px;
+            white-space: nowrap;
+            box-shadow: 0 5px 10px black;
+            z-index: 5;
+        }
+
+        .landmark.well {
+            bottom: 60px;
+            right: 200px;
+            background: #1e5f8e;
+        }
+
+        .landmark.arbor {
+            bottom: 140px;
+            right: 260px;
+            background: #6b4f2a;
+        }
+
+        .landmark.mountain1 {
+            bottom: 40%;
+            left: 40%;
+            background: #5d3a1a;
+        }
+
+        .landmark.mountain2 {
+            top: 20%;
+            right: 35%;
+            background: #5d3a1a;
+        }
+
+        .landmark.angels {
+            top: 10%;
+            left: 45%;
+            background: #f1c40f;
+            color: black;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .controls-panel {
+            flex: 1;
+            min-width: 280px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 30px;
+            padding: 20px;
+            border: 2px solid #b78c4a;
+            height: fit-content;
+        }
+
+        .phase-list {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .phase-item {
+            background: rgba(255,255,255,0.1);
+            margin-bottom: 12px;
+            border-radius: 60px;
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            font-size: 20px;
+        }
+
+        .phase-item:hover {
+            background: #b78c4a;
+            color: black;
+            transform: translateX(-5px);
+        }
+
+        .phase-item.active {
+            border-color: #ffd966;
+            background: #a47148;
+            color: white;
+        }
+
+        .phase-icon {
+            width: 40px;
+            text-align: center;
+            font-size: 24px;
+        }
+
+        .mini-battle {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .mini-battle h3 {
+            color: #ffd966;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .battle-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat .number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .attack-btn {
+            background: #e67e22;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 18px;
+            cursor: pointer;
+            font-family: 'Amiri', serif;
+            transition: 0.3s;
+        }
+
+        .attack-btn:hover {
+            background: #d35400;
+        }
+
+        /* قسم التفاصيل الموسع */
+        .detail-section {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 30px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #c9a04b;
+        }
+
+        .phase-title {
+            font-size: 36px;
+            color: #ffd966;
+            border-bottom: 2px solid #b78c4a;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .phase-description {
+            font-size: 22px;
+            line-height: 1.8;
+        }
+
+        .phase-description p {
+            margin-bottom: 15px;
+        }
+
+        .quran-verse {
+            background: #7a4d1d;
+            padding: 20px;
+            border-radius: 40px;
+            margin: 20px 0;
+            font-size: 28px;
+            text-align: center;
+            color: #ffd966;
+            border: 2px solid #f1c40f;
+        }
+
+        .hadith {
+            background: #2c3e50;
+            padding: 15px;
+            border-radius: 20px;
+            margin: 10px 0;
+        }
+
+        /* قسم الشخصيات - تصميم جديد مثير */
+        .characters-section {
+            margin-top: 40px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 50px;
+            padding: 25px;
+            border: 2px solid #c9a04b;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .section-header h2 {
+            font-size: 40px;
+            color: #ffd966;
+            text-shadow: 2px 2px 0 #7a4d1d;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 2px solid #b78c4a;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-size: 22px;
+            cursor: pointer;
+            font-family: 'Amiri', serif;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #b78c4a;
+            color: black;
+            border-color: #ffd966;
+            transform: scale(1.05);
+        }
+
+        /* شريط تمرير أفقي للشخصيات (بديل عن الأعمدة المملة) */
+        .cards-horizontal {
+            display: flex;
+            overflow-x: auto;
+            gap: 25px;
+            padding: 20px 10px;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 40px;
+            background: rgba(255,255,255,0.05);
+            margin-bottom: 15px;
+        }
+
+        .cards-horizontal .character-card {
+            flex: 0 0 auto;
+            width: 280px;
+            scroll-snap-align: start;
+            transform: rotate(0deg) scale(1);
+            transition: transform 0.4s, box-shadow 0.4s;
+        }
+
+        .cards-horizontal .character-card:hover {
+            transform: rotate(2deg) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+            display: none;
+        }
+
+        .cards-grid.active {
+            display: grid;
+        }
+
+        .cards-horizontal-container {
+            display: none;
+        }
+
+        .cards-horizontal-container.active {
+            display: block;
+        }
+
+        /* زر تبديل العرض */
+        .view-toggle {
+            background: #7a4d1d;
+            border: 2px solid #ffd966;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 20px;
+            cursor: pointer;
+            font-family: 'Amiri', serif;
+            transition: 0.3s;
+            margin-right: auto;
+        }
+
+        .view-toggle:hover {
+            background: #a47148;
+        }
+
+        .character-card {
+            background: linear-gradient(145deg, #3a5a3a, #1e3c2e);
+            border-radius: 40px;
+            padding: 25px 20px;
+            backdrop-filter: blur(5px);
+            border: 3px solid #b78c4a;
+            transition: all 0.4s;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            text-align: center;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .character-card:hover {
+            transform: translateY(-10px) rotateY(2deg);
+            box-shadow: 0 20px 30px rgba(0,0,0,0.5);
+            border-color: #ffd966;
+        }
+
+        .card-icon {
+            font-size: 80px;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.5));
+        }
+
+        .card-name {
+            font-size: 30px;
+            font-weight: bold;
+            color: #ffd966;
+            margin-bottom: 8px;
+            text-shadow: 1px 1px 0 #7a4d1d;
+        }
+
+        .card-role {
+            font-size: 22px;
+            color: #ecd6a8;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed #b78c4a;
+            padding-bottom: 10px;
+        }
+
+        .card-desc {
+            font-size: 18px;
+            line-height: 1.6;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s ease-out;
+            background: rgba(0,0,0,0.3);
+            border-radius: 30px;
+            padding: 0 15px;
+        }
+
+        .character-card.expanded .card-desc {
+            max-height: 350px;
+            padding: 15px;
+        }
+
+        .audio-control {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #b78c4a;
+            border-radius: 50px;
+            padding: 10px 20px;
+            color: black;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 20px;
+            border: 2px solid #ffd966;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #ecd6a8;
+            font-size: 20px;
+            border-top: 1px solid #b78c4a;
+            padding-top: 20px;
+        }
+
+        /* زر بدء الاختبار */
+        .quiz-button {
+            display: block;
+            width: 300px;
+            margin: 40px auto;
+            padding: 20px 40px;
+            background: linear-gradient(45deg, #ffd966, #f4a460);
+            border: none;
+            border-radius: 60px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #1e3c2c;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            transition: 0.3s;
+            font-family: 'Amiri', serif;
+            border: 2px solid #b78c4a;
+        }
+
+        .quiz-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.7);
+        }
+
+        /* نافذة الاختبار */
+        .quiz-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            max-width: 900px;
+            width: 100%;
+            background: #1e3c2c;
+            border-radius: 60px;
+            padding: 40px;
+            border: 4px solid #ffd966;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.8);
+            color: #f5e7d9;
+            position: relative;
+        }
+
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .quiz-header h2 {
+            font-size: 48px;
+            color: #ffd966;
+            margin-bottom: 10px;
+        }
+
+        .quiz-progress {
+            font-size: 24px;
+            background: #7a4d1d;
+            padding: 10px;
+            border-radius: 40px;
+            width: 200px;
+            margin: 0 auto;
+        }
+
+        .question {
+            font-size: 32px;
+            margin-bottom: 30px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            background: rgba(255,255,255,0.1);
+            border: 3px solid #b78c4a;
+            border-radius: 60px;
+            padding: 20px;
+            font-size: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .option:hover {
+            background: #b78c4a;
+            color: black;
+            border-color: #ffd966;
+        }
+
+        .option.selected {
+            background: #ffd966;
+            color: black;
+            border-color: #7a4d1d;
+        }
+
+        .quiz-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        .quiz-btn {
+            background: #ffd966;
+            border: none;
+            color: #1e3c2c;
+            padding: 15px 30px;
+            border-radius: 40px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Amiri', serif;
+            transition: 0.3s;
+        }
+
+        .quiz-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result-container {
+            text-align: center;
+        }
+
+        .result-score {
+            font-size: 64px;
+            color: #ffd966;
+            margin: 30px 0;
+        }
+
+        .result-evaluation {
+            font-size: 36px;
+            margin-bottom: 40px;
+            background: #7a4d1d;
+            padding: 20px;
+            border-radius: 60px;
+        }
+
+        .close-quiz {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-quiz:hover {
+            background: #c0392b;
+        }
+
+        /* تحسينات الهاتف */
+        @media (max-width: 768px) {
+            .main-title { font-size: 36px; }
+            .sub-title { font-size: 18px; }
+            .overview { flex-direction: column; }
+            .map-container { min-width: 100%; height: 400px; }
+            .army { width: 90px; height: 70px; font-size: 18px; }
+            .landmark { font-size: 14px; padding: 3px 10px; }
+            .phase-item { font-size: 16px; }
+            .detail-section { padding: 15px; }
+            .phase-title { font-size: 28px; }
+            .quran-verse { font-size: 22px; }
+            .options { grid-template-columns: 1fr; }
+            .cards-horizontal .character-card { width: 220px; }
+            .quiz-button { width: 90%; font-size: 24px; }
+        }
+
+        @media (max-width: 480px) {
+            .main-title { font-size: 28px; }
+            .army { width: 70px; height: 60px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1 class="main-title">⚔️ غزوة بدر الكبرى ⚔️</h1>
+    <div class="sub-title">محاكاة تفاعلية - ملحمة الفرقان</div>
+
+    <div class="overview">
+        <div class="info-box"><i class="fas fa-calendar-alt"></i><h3>التاريخ</h3><p>17 رمضان 2 هـ</p></div>
+        <div class="info-box"><i class="fas fa-users"></i><h3>المسلمون</h3><p>313 مقاتلاً</p><p>شهداء: 14</p></div>
+        <div class="info-box"><i class="fas fa-user-ninja"></i><h3>المشركون</h3><p>950 مقاتلاً</p><p>قتلى: 70</p></div>
+        <div class="info-box"><i class="fas fa-trophy"></i><h3>النتيجة</h3><p>نصر مبين</p></div>
+        <div class="info-box"><i class="fas fa-book"></i><h3>سورة الأنفال</h3><p>نزلت في الغزوة</p></div>
+    </div>
+
+    <!-- منطقة المحاكاة -->
+    <div class="simulation-area">
+        <div class="map-container">
+            <div class="map-canvas" id="mapCanvas">
+                <div class="army army-muslim" id="armyMuslim" style="right: 20px; top: 60%;">
+                    <i class="fas fa-flag"></i> <span>المسلمون</span>
+                </div>
+                <div class="army army-quraysh" id="armyQuraysh" style="left: 20px; top: 30%;">
+                    <i class="fas fa-skull"></i> <span>قريش</span>
+                </div>
+                <div class="landmark well" id="wellMark">💧 بئر بدر</div>
+                <div class="landmark arbor" id="arborMark">🌴 عريش النبي ﷺ</div>
+                <div class="landmark mountain1">⛰️ العدوة الدنيا</div>
+                <div class="landmark mountain2">⛰️ العدوة القصوى</div>
+                <div class="landmark angels" id="angelsMark">👼 الملائكة</div>
+            </div>
+        </div>
+        <div class="controls-panel">
+            <h2 style="color: #ffd966; margin-bottom: 20px; font-size: 30px;"><i class="fas fa-history"></i> مراحل الغزوة</h2>
+            <ul class="phase-list" id="phaseList">
+                <li class="phase-item active" data-phase="1"><span class="phase-icon">🟢</span> 1. استنفار الأنباء</li>
+                <li class="phase-item" data-phase="2"><span class="phase-icon">🚶</span> 2. تحرك الجيشين</li>
+                <li class="phase-item" data-phase="3"><span class="phase-icon">🏛️</span> 3. مجلس قريش</li>
+                <li class="phase-item" data-phase="4"><span class="phase-icon">🏕️</span> 4. الوصول وبناء العريش</li>
+                <li class="phase-item" data-phase="5"><span class="phase-icon">🌙</span> 5. ليلة السقاية</li>
+                <li class="phase-item" data-phase="6"><span class="phase-icon">⚔️</span> 6. المبارزات</li>
+                <li class="phase-item" data-phase="7"><span class="phase-icon">🪨</span> 7. المعركة ورمي الحصى</li>
+                <li class="phase-item" data-phase="8"><span class="phase-icon">💀</span> 8. مقتل صناديد قريش</li>
+                <li class="phase-item" data-phase="9"><span class="phase-icon">⛓️</span> 9. الأسرى والغنائم</li>
+                <li class="phase-item" data-phase="10"><span class="phase-icon">🏆</span> 10. العودة إلى المدينة</li>
+            </ul>
+
+            <div class="mini-battle">
+                <h3><i class="fas fa-gamepad"></i> معركة مصغرة</h3>
+                <div class="battle-stats">
+                    <div class="stat"><span class="number" id="muslimCount">313</span><br>مسلم</div>
+                    <div class="stat"><span class="number" id="qurayshCount">950</span><br>مشرك</div>
+                    <button class="attack-btn" id="attackBtn"><i class="fas fa-fist-raised"></i> هجوم</button>
+                </div>
+                <p id="battleResult" style="margin-top: 10px; font-size: 18px;"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- تفاصيل المرحلة مع آيات وأحاديث (النص الكامل) -->
+    <div class="detail-section" id="phaseDetail">
+        <div class="phase-title" id="detailTitle"></div>
+        <div class="phase-description" id="detailText"></div>
+        <div class="quran-verse" id="quranVerse"></div>
+        <div class="hadith" id="hadith"></div>
+    </div>
+
+    <!-- قسم الشخصيات المثير -->
+    <div class="characters-section">
+        <div class="section-header">
+            <h2><i class="fas fa-id-card"></i> شخصيات المعركة</h2>
+            <div class="tab-buttons">
+                <button class="tab-btn active" id="tabMuslim">الصحابة</button>
+                <button class="tab-btn" id="tabQuraysh">قادة قريش</button>
+            </div>
+            <button class="view-toggle" id="toggleViewBtn"><i class="fas fa-grip-horizontal"></i> عرض أفقي</button>
+        </div>
+
+        <!-- حاوية العرض الأفقي (مثير) -->
+        <div class="cards-horizontal-container active" id="horizontalView">
+            <div class="cards-horizontal" id="muslimHorizontal"></div>
+            <div class="cards-horizontal" id="qurayshHorizontal" style="display: none;"></div>
+        </div>
+
+        <!-- حاوية العرض الشبكي (احتياطي) -->
+        <div class="cards-grid" id="muslimGrid"></div>
+        <div class="cards-grid" id="qurayshGrid"></div>
+    </div>
+
+    <!-- زر بدء الاختبار -->
+    <button class="quiz-button" id="startQuizBtn"><i class="fas fa-question-circle"></i> اختبر معلوماتك عن غزوة بدر</button>
+
+    <div class="footer">
+        <p>محاكاة تفاعلية لغزوة بدر - إصدار مطور | الآيات والأحاديث من المصادر الموثوقة</p>
+    </div>
+</div>
+
+<!-- نافذة الاختبار -->
+<div class="quiz-overlay" id="quizOverlay">
+    <div class="quiz-container" id="quizContainer">
+        <button class="close-quiz" id="closeQuizBtn"><i class="fas fa-times"></i></button>
+        <div id="quizContent"></div>
+    </div>
+</div>
+
+<!-- تحكم صوتي -->
+<div class="audio-control" id="audioControl">
+    <i class="fas fa-volume-up"></i> مؤثرات صوتية
+</div>
+
+<script>
+    // بيانات المراحل مع النص الكامل (مفصل)
+    const phases = [
+        {
+            id: 1,
+            title: "1. استنفار الأنباء",
+            desc: "<p>في العام الثاني للهجرة، وصل خبر إلى المدينة أن قافلة تجارية كبيرة لقريش بقيادة أبي سفيان عائدة من الشام إلى مكة، تحمل أموالاً كثيرة. استنفر النبي ﷺ المسلمين للخروج لاعتراض القافلة، واستشار الصحابة. أبدى المهاجرون والأنصار استعدادهم الكامل، وقال المقداد بن عمرو: 'يا رسول الله، امض لما أمرك الله، فنحن معك'. ثم قال سعد بن معاذ: 'والله لكأنك تريدنا يا رسول الله؟ قال: أجل. قال: فقد آمنا بك وصدقناك، وشهدنا أن ما جئت به هو الحق، وأعطيناك على ذلك عهودنا ومواثيقنا، فامض يا رسول الله'.</p>",
+            quran: "كَمَا أَخْرَجَكَ رَبُّكَ مِن بَيْتِكَ بِالْحَقِّ وَإِنَّ فَرِيقًا مِّنَ الْمُؤْمِنِينَ لَكَارِهُونَ (الأنفال 5)",
+            hadith: "عن ابن مسعود قال: شهدت بدراً والمقداد بن عمرو قال: يا رسول الله إنا لا نقول لك كما قالت بنو إسرائيل لموسى: اذهب أنت وربك فقاتلا، ولكنا نقاتل عن يمينك وعن شمالك... (رواه البخاري)",
+            positions: { muslim: { right: 20, top: 60 }, quraysh: { left: 20, top: 30 }, angels: 0 }
+        },
+        {
+            id: 2,
+            title: "2. تحرك الجيشين",
+            desc: "<p>خرج المسلمون من المدينة بقيادة النبي ﷺ متجهين إلى بدر. كان عددهم 313 رجلاً، ليس معهم إلا فرسان وسبعون بعيراً يتعاقبون عليها. في نفس الوقت، خرج جيش قريش من مكة بقيادة أبي جهل، وكان عددهم 950 مقاتلاً معهم مئتا فرس. علم أبو سفيان بالحركة فغير مسار القافلة نحو الساحل، وأرسل إلى قريش أن القافلة نجت فارجعوا، لكن أبا جهل رفض العودة وأصر على القتال. التقى الجمعان في منطقة بدر.</p>",
+            quran: "إِذْ أَنتُم بِالْعُدْوَةِ الدُّنْيَا وَهُم بِالْعُدْوَةِ الْقُصْوَىٰ وَالرَّكْبُ أَسْفَلَ مِنكُمْ ۚ وَلَوْ تَوَاعَدتُّمْ لَاخْتَلَفْتُمْ فِي الْمِيعَادِ (الأنفال 42)",
+            hadith: "عن ابن عباس: أن النبي ﷺ سار حتى نزل بدراً وتبعته قريش...",
+            positions: { muslim: { right: 25, top: 50 }, quraysh: { left: 25, top: 40 }, angels: 0 }
+        },
+        {
+            id: 3,
+            title: "3. مجلس قريش",
+            desc: "<p>عندما وصل جيش قريش إلى قرب بدر، اجتمع قادته للتشاور. دعا عتبة بن ربيعة إلى العودة بعد نجاة القافلة، لكن أبا جهل رفض بشدة وقال: 'لا والله لا نرجع حتى نرد بدراً، ونقيم ثلاثاً، وننحر الجزور، ونطعم الطعام، وتسير بنا العرب'. انسحب الأخنس بن شريق ببني زهرة، وبقي الآخرون. نزل المشركون بالعدوة القصوى من الوادي مقابل المسلمين.</p>",
+            quran: "يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا لَقِيتُمْ فِئَةً فَاثْبُتُوا (الأنفال 45)",
+            hadith: "عن عتبة بن ربيع قال: يا معشر قريش إنكم إن تلقوا محمداً فتفعلوا...",
+            positions: { muslim: { right: 30, top: 55 }, quraysh: { left: 30, top: 45 }, angels: 0 }
+        },
+        {
+            id: 4,
+            title: "4. الوصول وبناء العريش",
+            desc: "<p>نزل المسلمون بالعدوة الدنيا من بدر. أشار الحباب بن المنذر على النبي ﷺ بالتحرك إلى أدنى بئر من ماء بدر والبناء عليها، فوافق النبي ﷺ. تحرك المسلمون إلى البئر وبنوا 'العريش' ليكون مقراً للقيادة، ووقف عليه النبي ﷺ وأبو بكر، وتولى سعد بن معاذ وعدد من الأنصار حراسته.</p>",
+            quran: "إِذْ يُغَشِّيكُمُ النُّعَاسَ أَمَنَةً مِّنْهُ وَيُنَزِّلُ عَلَيْكُم مِّنَ السَّمَاءِ مَاءً (الأنفال 11)",
+            hadith: "عن البراء بن عازب: حدثنا أصحاب محمد ﷺ أنهم كانوا يبيتون على الأراك قريباً من الماء...",
+            positions: { muslim: { right: 45, top: 60 }, quraysh: { left: 35, top: 45 }, angels: 0 }
+        },
+        {
+            id: 5,
+            title: "5. ليلة السقاية",
+            desc: "<p>قبل المعركة، أرسل النبي ﷺ علياً والزبير وبعض الصحابة إلى بئر بدر ليأتوا بالماء ويستطلعوا أخبار العدو. عادوا ومعهم أسيران من المشركين أخبروهم بعدد جيش قريش. قضى المسلمون ليلة السقاية يبيتونها، وقد أنزل الله عليهم النعاس أمنة وينزل عليهم المطر. وقام النبي ﷺ ليلة المعركة يدعو ربه: 'اللهم إن تهلك هذه العصابة لا تعبد في الأرض'.</p>",
+            quran: "إِذْ تَسْتَغِيثُونَ رَبَّكُمْ فَاسْتَجَابَ لَكُمْ أَنِّي مُمِدُّكُم بِأَلْفٍ مِّنَ الْمَلَائِكَةِ مُرْدِفِينَ (الأنفال 9)",
+            hadith: "عن عمر بن الخطاب قال: قال رسول الله ﷺ يوم بدر: اللهم أنشدك عهدك ووعدك...",
+            positions: { muslim: { right: 45, top: 60 }, quraysh: { left: 35, top: 45 }, angels: 0 }
+        },
+        {
+            id: 6,
+            title: "6. المبارزات",
+            desc: "<p>في صباح اليوم التالي، اصطف الجيشان. خرج من المشركين ثلاثة: عتبة بن ربيعة، وأخوه شيبة، وابنه الوليد، يدعون للمبارزة. فخرج فتية من الأنصار، فرفضوهم وطلبوا بني عمهم من قريش (المهاجرين). فتقدم علي بن أبي طالب، وحمزة بن عبد المطلب، وعبيدة بن الحارث. فبارز علي الوليد فقتله، وبارز حمزة شيبة فقتله، واختلف عبيدة وعتبة بضربتين فجرح كل صاحبه، ثم كر علي وحمزة على عتبة فقتلاه. انتصر المسلمون في أول جولة.</p>",
+            quran: "وَمَا رَمَيْتَ إِذْ رَمَيْتَ وَلَٰكِنَّ اللَّهَ رَمَىٰ (الأنفال 17)",
+            hadith: "عن علي بن أبي طالب: أنا أول من يجثو للخصومة بين يدي الله يوم القيامة...",
+            positions: { muslim: { right: 45, top: 55 }, quraysh: { left: 40, top: 50 }, angels: 0 }
+        },
+        {
+            id: 7,
+            title: "7. المعركة ورمي الحصى",
+            desc: "<p>بعد المبارزات، أخذ النبي ﷺ قبضة من الحصى واتجه نحو المشركين وقال: 'شاهت الوجوه' ثم رمى بها. فما من مشرك إلا دخل في عينيه منها شيء. ثم أمر أصحابه بالحملة، فحملوا وقالوا: 'أحد أحد'. نزلت الملائكة تقاتل مع المسلمين. يقول الله تعالى: {إذ تستغيثون ربكم فاستجاب لكم أني ممدكم بألف من الملائكة مردفين}.</p>",
+            quran: "إِذْ يُوحِي رَبُّكَ إِلَى الْمَلَائِكَةِ أَنِّي مَعَكُمْ فَثَبِّتُوا الَّذِينَ آمَنُوا ۚ سَأُلْقِي فِي قُلُوبِ الَّذِينَ كَفَرُوا الرُّعْبَ (الأنفال 12)",
+            hadith: "عن ابن عباس: قال النبي ﷺ يوم بدر: هذا جبريل آخذ برأس فرسه عليه أداة الحرب",
+            positions: { muslim: { right: 50, top: 50 }, quraysh: { left: 45, top: 50 }, angels: 1 }
+        },
+        {
+            id: 8,
+            title: "8. مقتل صناديد قريش",
+            desc: "<p>اشتد القتال، وقتل كثير من صناديد قريش. قُتل أبو جهل على يد معاذ بن عمرو بن الجموح ومعاذ بن عفراء، ثم احتز رأسه عبد الله بن مسعود. قُتل أمية بن خلف على يد بلال بن رباح والأنصار بعد أن حاول عبد الرحمن بن عوف حمايته. وقتل العاص بن سعيد وغيره. انهار جيش المشركين وولوا مدبرين.</p>",
+            quran: "وَمَا النَّصْرُ إِلَّا مِنْ عِندِ اللَّهِ الْعَزِيزِ الْحَكِيمِ (آل عمران 126)",
+            hadith: "عن عبد الرحمن بن عوف: أن أمية بن خلف كان صديقاً له فقتله بلال...",
+            positions: { muslim: { right: 60, top: 45 }, quraysh: { left: 55, top: 55 }, angels: 1 }
+        },
+        {
+            id: 9,
+            title: "9. الأسرى والغنائم",
+            desc: "<p>بعد انتهاء المعركة، جمع المسلمون الأسرى وغنائم الحرب. كان عدد الأسرى نحو سبعين، وقتلى المشركين سبعين أيضاً. تشاور النبي ﷺ مع الصحابة في شأن الأسرى: أشار أبو بكر بالفداء، وأشار عمر بالقتل، فأخذ النبي ﷺ برأي أبي بكر. نزل القرآن موافقاً لرأي عمر في تغليظ العقوبة، لكنه أقر الفداء في تلك الحالة. تم فداء الأسرى بطرق مختلفة: منهم من فدى بمال، ومنهم من علم المسلمين القراءة.</p>",
+            quran: "مَا كَانَ لِنَبِيٍّ أَن يَكُونَ لَهُ أَسْرَىٰ حَتَّىٰ يُثْخِنَ فِي الْأَرْضِ (الأنفال 67)",
+            hadith: "عن عمر بن الخطاب: أن النبي ﷺ أخذ الفداء من أسرى بدر...",
+            positions: { muslim: { right: 65, top: 40 }, quraysh: { left: 65, top: 60 }, angels: 0 }
+        },
+        {
+            id: 10,
+            title: "10. العودة إلى المدينة",
+            desc: "<p>عاد المسلمون إلى المدينة يحملون النصر والغنائم، واستقبلهم أهل المدينة بالفرح. كانت غزوة بدر نقطة تحول كبرى، رفعت مكانة المسلمين وهيبتهم في الجزيرة العربية. نزلت بعدها سورة الأنفال تشرح أحداث المعركة وتعلم المسلمين دروساً في الإيمان والثبات.</p>",
+            quran: "لَقَدْ نَصَرَكُمُ اللَّهُ بِبَدْرٍ وَأَنتُمْ أَذِلَّةٌ ۖ فَاتَّقُوا اللَّهَ لَعَلَّكُمْ تَشْكُرُونَ (آل عمران 123)",
+            hadith: "عن أنس بن مالك: أن النبي ﷺ قدم المدينة فاستقبل بالتكبير...",
+            positions: { muslim: { right: 70, top: 30 }, quraysh: { left: 75, top: 65 }, angels: 0 }
+        }
+    ];
+
+    // بيانات الشخصيات (كاملة)
+    const muslimCharacters = [
+        { name: "النبي محمد ﷺ", role: "القائد العام", icon: "👳", desc: "صلى الله عليه وسلم، قائد جيش المسلمين، صاحب القرار الحكيم والملهم. كان في العريش يدعو ربه حتى سقطت بردته. قال يوم بدر: 'اللهم إن تهلك هذه العصابة لا تعبد في الأرض'. بشر الصحابة بالملائكة." },
+        { name: "أبو بكر الصديق", role: "الصاحب في الغار", icon: "👤", desc: "أول الخلفاء الراشدين، كان مع النبي ﷺ في العريش، أشار على النبي بالفداء للأسرى. قال عنه النبي: 'لو كنت متخذًا خليلاً لاتخذت أبا بكر خليلاً'." },
+        { name: "عمر بن الخطاب", role: "المستشار", icon: "⚔️", desc: "الفاروق، أحد كبار القادة، أشار بقتل الأسرى، ثبت في المعركة. أسلم في السنة السادسة للبعثة، وكان إسلامه فتحاً." },
+        { name: "علي بن أبي طالب", role: "البطل", icon: "🦁", desc: "أحد أبطال المبارزة، قتل الوليد بن عتبة، وكان حامل لواء المهاجرين. قال فيه النبي: 'أنا مدينة العلم وعلي بابها'." },
+        { name: "حمزة بن عبد المطلب", role: "أسد الله", icon: "🦅", desc: "عم النبي ﷺ، قتل شيبة بن ربيعة، استشهد لاحقاً في أحد. كان من أشد الفرسان." },
+        { name: "سعد بن معاذ", role: "قائد الأنصار", icon: "🛡️", desc: "كان حارس العريش، وقال يوم الشورى كلمته المشهورة. اهتز عرش الرحمن لموته." },
+        { name: "الحباب بن المنذر", role: "الخبير العسكري", icon: "🏹", desc: "أشار بالتمركز عند آبار بدر، فقبل النبي رأيه. كان ذا رأي سديد." },
+        { name: "المقداد بن عمرو", role: "الفارس", icon: "⚔️", desc: "أول المتكلمين في الشورى، كان فارساً شجاعاً. قال: 'يا رسول الله إنا لا نقول لك كما قالت بنو إسرائيل لموسى... ولكنا نقاتل عن يمينك وعن شمالك'." },
+        { name: "عبيدة بن الحارث", role: "المهاجر", icon: "🩸", desc: "أحد المبارزين الثلاثة، جرح وقتل عتبة لكنه استشهد متأثراً بجراحه. كان من السابقين إلى الإسلام." },
+        { name: "الزبير بن العوام", role: "حواري الرسول", icon: "⚔️", desc: "قائد مجرب، شارك في الاستطلاع ليلة السقاية. قال النبي: 'إن لكل نبي حواريًا، وحواري الزبير'." },
+        { name: "بلال بن رباح", role: "المؤذن", icon: "🖤", desc: "كان من الذين قتلوا أمية بن خلف. أول مؤذن في الإسلام، اشتراه أبو بكر وأعتقه." },
+        { name: "معاذ بن عمرو", role: "قاتل أبي جهل", icon: "⚔️", desc: "أحد الذين اشتركا في قتل أبي جهل. ضربه حتى أثبته، ثم تركه ليحتز رأسه ابن مسعود." },
+        { name: "معاذ بن عفراء", role: "قاتل أبي جهل", icon: "⚔️", desc: "الآخر الذي اشترك مع معاذ بن عمرو في قتل أبي جهل." },
+        { name: "سعد بن أبي وقاص", role: "الرامي", icon: "🏹", desc: "من العشرة المبشرين بالجنة، كان مجاب الدعوة. شارك في بدر." },
+        { name: "عبد الله بن مسعود", role: "صاحب النعلين", icon: "📖", desc: "أول من جهر بالقرآن، احتز رأس أبي جهل. كان صاحب سواك النبي ﷺ." }
+    ];
+
+    const qurayshCharacters = [
+        { name: "أبو جهل (عمرو بن هشام)", role: "قائد المشركين", icon: "👺", desc: "كان أشد المعادين للإسلام، قتل في المعركة. قال للنبي: 'لا نكذبك ولكن نكذب بما جئت به'. سماه النبي 'فرعون هذه الأمة'." },
+        { name: "عتبة بن ربيعة", role: "قائد", icon: "👑", desc: "دعا للعودة قبل المعركة لكنه بارز وقتل. كان من سادة قريش." },
+        { name: "شيبة بن ربيعة", role: "مبارز", icon: "⚔️", desc: "أخو عتبة، قتل في المبارزة على يد حمزة." },
+        { name: "الوليد بن عتبة", role: "مبارز", icon: "⚔️", desc: "ابن عتبة، قتل على يد علي." },
+        { name: "أمية بن خلف", role: "زعيم بني جمح", icon: "💰", desc: "كان يعذب بلال، قتل على يد بلال. نجا من بدر أولاً ثم لحق به." },
+        { name: "أبو سفيان", role: "قائد القافلة", icon: "🚢", desc: "لم يشهد المعركة، نجا بالقافلة. أسلم بعد الفتح." },
+        { name: "العاص بن سعيد", role: "مبارز", icon: "⚔️", desc: "قاتل علياً فقتله." },
+        { name: "عقبة بن أبي معيط", role: "عدو", icon: "😈", desc: "كان من المستهزئين، قتل في المعركة." },
+        { name: "النضر بن الحارث", role: "شاعر", icon: "📜", desc: "كان يؤذي النبي ﷺ، قتل أسيراً بعد بدر." },
+        { name: "الأخنس بن شريق", role: "المنسحب", icon: "🚶", desc: "انسحب ببني زهرة قبل المعركة." },
+        { name: "الحارث بن هشام", role: "قائد", icon: "⚔️", desc: "أخو أبي جهل، فر من المعركة ثم أسلم." },
+        { name: "أبو البختري", role: "متردد", icon: "🤝", desc: "كان يميل إلى الصلح لكنه قتل في المعركة." }
+    ];
+
+    // DOM elements
+    const phaseItems = document.querySelectorAll('.phase-item');
+    const detailTitle = document.getElementById('detailTitle');
+    const detailText = document.getElementById('detailText');
+    const quranVerse = document.getElementById('quranVerse');
+    const hadith = document.getElementById('hadith');
+    const armyMuslim = document.getElementById('armyMuslim');
+    const armyQuraysh = document.getElementById('armyQuraysh');
+    const angelsMark = document.getElementById('angelsMark');
+    const muslimGrid = document.getElementById('muslimGrid');
+    const qurayshGrid = document.getElementById('qurayshGrid');
+    const muslimHorizontal = document.getElementById('muslimHorizontal');
+    const qurayshHorizontal = document.getElementById('qurayshHorizontal');
+    const tabMuslim = document.getElementById('tabMuslim');
+    const tabQuraysh = document.getElementById('tabQuraysh');
+    const toggleViewBtn = document.getElementById('toggleViewBtn');
+    const attackBtn = document.getElementById('attackBtn');
+    const muslimCountSpan = document.getElementById('muslimCount');
+    const qurayshCountSpan = document.getElementById('qurayshCount');
+    const battleResult = document.getElementById('battleResult');
+    const audioControl = document.getElementById('audioControl');
+
+    let muslimsLeft = 313, qurayshLeft = 950;
+    let currentView = 'horizontal'; // 'horizontal' or 'grid'
+
+    // توليد البطاقات في كلا العرضين
+    function generateCards() {
+        // عرض أفقي
+        muslimHorizontal.innerHTML = '';
+        qurayshHorizontal.innerHTML = '';
+
+        muslimCharacters.forEach(char => {
+            const card = createCard(char);
+            muslimHorizontal.appendChild(card);
+        });
+
+        qurayshCharacters.forEach(char => {
+            const card = createCard(char);
+            qurayshHorizontal.appendChild(card);
+        });
+
+        // عرض شبكي
+        muslimGrid.innerHTML = '';
+        qurayshGrid.innerHTML = '';
+
+        muslimCharacters.forEach(char => {
+            const card = createCard(char);
+            muslimGrid.appendChild(card);
+        });
+
+        qurayshCharacters.forEach(char => {
+            const card = createCard(char);
+            qurayshGrid.appendChild(card);
+        });
+    }
+
+    function createCard(char) {
+        const card = document.createElement('div');
+        card.className = 'character-card';
+        card.onclick = () => card.classList.toggle('expanded');
+        card.innerHTML = `
+            <div class="card-icon">${char.icon}</div>
+            <div class="card-name">${char.name}</div>
+            <div class="card-role">${char.role}</div>
+            <div class="card-desc">${char.desc}</div>
+        `;
+        return card;
+    }
+
+    // تبديل العرض
+    toggleViewBtn.addEventListener('click', () => {
+        if (currentView === 'horizontal') {
+            currentView = 'grid';
+            toggleViewBtn.innerHTML = '<i class="fas fa-ellipsis-h"></i> عرض أفقي';
+            document.getElementById('horizontalView').classList.remove('active');
+            muslimGrid.classList.add('active');
+            qurayshGrid.classList.add('active');
+            // إخفاء العرض الأفقي وإظهار الشبكي حسب التبويب النشط
+            if (tabMuslim.classList.contains('active')) {
+                muslimGrid.classList.add('active');
+                qurayshGrid.classList.remove('active');
+            } else {
+                qurayshGrid.classList.add('active');
+                muslimGrid.classList.remove('active');
+            }
+        } else {
+            currentView = 'horizontal';
+            toggleViewBtn.innerHTML = '<i class="fas fa-grip-horizontal"></i> عرض أفقي';
+            document.getElementById('horizontalView').classList.add('active');
+            muslimGrid.classList.remove('active');
+            qurayshGrid.classList.remove('active');
+            // إظهار الأفقي المناسب حسب التبويب
+            if (tabMuslim.classList.contains('active')) {
+                muslimHorizontal.style.display = 'flex';
+                qurayshHorizontal.style.display = 'none';
+            } else {
+                qurayshHorizontal.style.display = 'flex';
+                muslimHorizontal.style.display = 'none';
+            }
+        }
+    });
+
+    // تحديث المرحلة
+    function setPhase(phaseId) {
+        phaseItems.forEach(item => {
+            if (item.dataset.phase == phaseId) {
+                item.classList.add('active');
+            } else {
+                item.classList.remove('active');
+            }
+        });
+
+        const phase = phases.find(p => p.id == phaseId);
+        if (!phase) return;
+
+        detailTitle.innerHTML = phase.title;
+        detailText.innerHTML = phase.desc;
+        quranVerse.innerHTML = phase.quran;
+        hadith.innerHTML = phase.hadith;
+
+        // تحريك الجيوش
+        armyMuslim.style.right = phase.positions.muslim.right + '%';
+        armyMuslim.style.top = phase.positions.muslim.top + '%';
+        armyMuslim.style.left = 'auto';
+        armyQuraysh.style.left = phase.positions.quraysh.left + '%';
+        armyQuraysh.style.top = phase.positions.quraysh.top + '%';
+        armyQuraysh.style.right = 'auto';
+
+        // إظهار/إخفاء الملائكة
+        if (phase.positions.angels) {
+            angelsMark.style.opacity = '1';
+            angelsMark.style.transition = 'opacity 1s';
+        } else {
+            angelsMark.style.opacity = '0';
+        }
+    }
+
+    // إضافة مستمعي الأحداث للمراحل
+    phaseItems.forEach(item => {
+        item.addEventListener('click', () => setPhase(parseInt(item.dataset.phase)));
+    });
+
+    // لعبة مصغرة (محاكاة هجوم)
+    attackBtn.addEventListener('click', () => {
+        if (muslimsLeft <= 0 || qurayshLeft <= 0) {
+            battleResult.innerHTML = 'انتهت المعركة! أعد تحميل الصفحة لبدء جديد.';
+            return;
+        }
+
+        let muslimLoss = Math.floor(Math.random() * 5) + 1;  // 1-5
+        let qurayshLoss = Math.floor(Math.random() * 20) + 10; // 10-30
+
+        muslimsLeft = Math.max(0, muslimsLeft - muslimLoss);
+        qurayshLeft = Math.max(0, qurayshLeft - qurayshLoss);
+
+        muslimCountSpan.textContent = muslimsLeft;
+        qurayshCountSpan.textContent = qurayshLeft;
+
+        if (qurayshLeft <= 0) {
+            battleResult.innerHTML = '🎉 انتصار المسلمين! قتل المشركون.';
+        } else if (muslimsLeft <= 0) {
+            battleResult.innerHTML = '😔 استشهد المسلمون.';
+        } else {
+            battleResult.innerHTML = `⚔️ خسائر المسلمين: ${muslimLoss}، خسائر المشركين: ${qurayshLoss}`;
+        }
+    });
+
+    // مؤثر صوتي (تجريبي)
+    audioControl.addEventListener('click', () => {
+        alert('تم تفعيل المؤثرات الصوتية (محاكاة) - يمكن إضافة صوت حقيقي.');
+    });
+
+    // تبديل التبويبات
+    tabMuslim.addEventListener('click', () => {
+        tabMuslim.classList.add('active');
+        tabQuraysh.classList.remove('active');
+        if (currentView === 'horizontal') {
+            muslimHorizontal.style.display = 'flex';
+            qurayshHorizontal.style.display = 'none';
+        } else {
+            muslimGrid.classList.add('active');
+            qurayshGrid.classList.remove('active');
+        }
+    });
+
+    tabQuraysh.addEventListener('click', () => {
+        tabQuraysh.classList.add('active');
+        tabMuslim.classList.remove('active');
+        if (currentView === 'horizontal') {
+            qurayshHorizontal.style.display = 'flex';
+            muslimHorizontal.style.display = 'none';
+        } else {
+            qurayshGrid.classList.add('active');
+            muslimGrid.classList.remove('active');
+        }
+    });
+
+    // التهيئة
+    generateCards();
+    setPhase(1);
+
+    // ==================== الاختبار ====================
+    const startQuizBtn = document.getElementById('startQuizBtn');
+    const quizOverlay = document.getElementById('quizOverlay');
+    const quizContent = document.getElementById('quizContent');
+    const closeQuizBtn = document.getElementById('closeQuizBtn');
+
+    // أسئلة الاختبار (20 سؤالاً)
+    const quizQuestions = [
+        { question: "في أي سنة هجرية وقعت غزوة بدر؟", options: ["السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة"], correct: 1 },
+        { question: "كم كان عدد جيش المسلمين في غزوة بدر؟", options: ["313", "500", "700", "1000"], correct: 0 },
+        { question: "من هو قائد جيش المشركين في بدر؟", options: ["أبو سفيان", "أبو جهل", "عتبة بن ربيعة", "أمية بن خلف"], correct: 1 },
+        { question: "من هو الصحابي الذي أشار على النبي بالتمركز عند آبار بدر؟", options: ["سعد بن معاذ", "الحباب بن المنذر", "المقداد بن عمرو", "عمر بن الخطاب"], correct: 1 },
+        { question: "كم كان عدد المشركين في بدر تقريباً؟", options: ["950", "700", "1200", "500"], correct: 0 },
+        { question: "من هم المبارزون الثلاثة من المسلمين في بداية المعركة؟", options: ["علي، حمزة، عبيدة", "أبو بكر، عمر، عثمان", "سعد، الزبير، طلحة", "علي، عثمان، الزبير"], correct: 0 },
+        { question: "من قتل أمية بن خلف؟", options: ["علي بن أبي طالب", "بلال بن رباح", "حمزة بن عبد المطلب", "عمر بن الخطاب"], correct: 1 },
+        { question: "ما هو الاسم الآخر لغزوة بدر؟", options: ["غزوة الفرقان", "غزوة الأحزاب", "غزوة الفتح", "غزوة تبوك"], correct: 0 },
+        { question: "من الصحابيان اللذان اشتركا في قتل أبي جهل؟", options: ["معاذ بن عمرو ومعاذ بن عفراء", "علي وحمزة", "سعد بن معاذ والزبير", "عبد الله بن مسعود وبلال"], correct: 0 },
+        { question: "من الذي احتز رأس أبي جهل؟", options: ["علي بن أبي طالب", "عبد الله بن مسعود", "حمزة بن عبد المطلب", "سعد بن أبي وقاص"], correct: 1 },
+        { question: "ما هي السورة التي نزلت في غزوة بدر؟", options: ["سورة البقرة", "سورة آل عمران", "سورة الأنفال", "سورة محمد"], correct: 2 },
+        { question: "كم كان عدد شهداء المسلمين في بدر؟", options: ["14", "20", "30", "45"], correct: 0 },
+        { question: "من هو قائد قافلة قريش التي كانت سبباً في الغزوة؟", options: ["أبو جهل", "أبو سفيان", "عتبة بن ربيعة", "الحارث بن هشام"], correct: 1 },
+        { question: "ما الشيء الذي رماه النبي ﷺ في وجه المشركين؟", options: ["سهاماً", "حجارة", "قبضة من الحصى", "تراباً"], correct: 2 },
+        { question: "من هو الصحابي الذي كان يحرس العريش؟", options: ["سعد بن معاذ", "سعد بن أبي وقاص", "الزبير بن العوام", "أبو بكر الصديق"], correct: 0 },
+        { question: "بأي شيء فدى النبي ﷺ أسرى بدر ممن لا يملكون مالاً؟", options: ["أن يطعموا مسكيناً", "أن يعتقوا رقبة", "أن يعلموا عشرة من المسلمين القراءة", "أن يصوموا شهراً"], correct: 2 },
+        { question: "من هو الصحابي الذي قال: 'يا رسول الله إنا لا نقول لك كما قالت بنو إسرائيل لموسى'؟", options: ["سعد بن معاذ", "المقداد بن عمرو", "عمر بن الخطاب", "أبو بكر الصديق"], correct: 1 },
+        { question: "كم كان عدد الأسرى من المشركين في بدر؟", options: ["حوالي 70", "حوالي 50", "حوالي 30", "حوالي 100"], correct: 0 },
+        { question: "من هو الصحابي الذي قتل أخاه العاص بن سعيد في بدر؟", options: ["عمر بن الخطاب", "عثمان بن عفان", "علي بن أبي طالب", "أبو بكر الصديق"], correct: 1 },
+        { question: "ما هي الآية التي نزلت في شأن الأسرى؟", options: ["ما كان لنبي أن يكون له أسرى", "وقاتلوهم حتى لا تكون فتنة", "فإما مناً بعد وإما فداء", "لا إكراه في الدين"], correct: 0 }
+    ];
+
+    let currentQuestion = 0, score = 0, selectedOption = null, quizActive = false;
+
+    function startQuiz() {
+        quizActive = true;
+        currentQuestion = 0; score = 0; selectedOption = null;
+        showQuestion();
+        quizOverlay.style.display = 'flex';
+    }
+
+    function closeQuiz() {
+        quizOverlay.style.display = 'none';
+        quizActive = false;
+    }
+
+    function showQuestion() {
+        if (!quizActive) return;
+        if (currentQuestion >= quizQuestions.length) { showResult(); return; }
+        const q = quizQuestions[currentQuestion];
+        let html = `
+            <div class="quiz-header">
+                <h2>⚔️ اختبار غزوة بدر</h2>
+                <div class="quiz-progress">السؤال ${currentQuestion+1} / ${quizQuestions.length}</div>
+            </div>
+            <div class="question">${q.question}</div>
+            <div class="options" id="quizOptions">
+        `;
+        q.options.forEach((opt, index) => {
+            html += `<div class="option" data-opt="${index}">${opt}</div>`;
+        });
+        html += `</div>
+            <div class="quiz-footer">
+                <button class="quiz-btn" id="prevBtn" ${currentQuestion === 0 ? 'disabled' : ''}>السابق</button>
+                <button class="quiz-btn" id="nextBtn">${currentQuestion === quizQuestions.length-1 ? 'إنهاء' : 'التالي'}</button>
+            </div>
+        `;
+        quizContent.innerHTML = html;
+        document.querySelectorAll('.option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+                selectedOption = parseInt(opt.dataset.opt);
+            });
+        });
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (selectedOption === null) { alert('الرجاء اختيار إجابة'); return; }
+            if (selectedOption === q.correct) score++;
+            currentQuestion++;
+            selectedOption = null;
+            showQuestion();
+        });
+        if (document.getElementById('prevBtn')) {
+            document.getElementById('prevBtn').addEventListener('click', () => {
+                if (currentQuestion > 0) { currentQuestion--; selectedOption = null; showQuestion(); }
+            });
+        }
+    }
+
+    function showResult() {
+        const percentage = (score / quizQuestions.length) * 100;
+        let evaluation = '';
+        if (percentage >= 90) evaluation = '⚔️ فارس من فرسان بدر! معرفتك عميقة وروحك الإسلامية عالية.';
+        else if (percentage >= 70) evaluation = '🛡️ مجاهد متمكن، لديك معرفة جيدة وروح إيمانية.';
+        else if (percentage >= 50) evaluation = '📖 طالب علم، تحتاج إلى مزيد من القراءة عن الغزوة.';
+        else evaluation = '🌱 مبتدئ، ننصحك بمراجعة معلومات الغزوة مرة أخرى.';
+        quizContent.innerHTML = `
+            <div class="quiz-header">
+                <h2>⚔️ نتيجة الاختبار</h2>
+            </div>
+            <div class="result-container">
+                <div class="result-score">${score} / ${quizQuestions.length}</div>
+                <div class="result-evaluation">${evaluation}</div>
+                <button class="quiz-btn" id="restartQuiz">إعادة الاختبار</button>
+                <button class="quiz-btn" id="closeQuizResult">إغلاق</button>
+            </div>
+        `;
+        document.getElementById('restartQuiz').addEventListener('click', startQuiz);
+        document.getElementById('closeQuizResult').addEventListener('click', closeQuiz);
+    }
+
+    startQuizBtn.addEventListener('click', startQuiz);
+    closeQuizBtn.addEventListener('click', closeQuiz);
+</script>
+</body>
+</html>
